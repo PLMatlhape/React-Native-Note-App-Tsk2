@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
+    Dimensions,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
@@ -17,9 +18,12 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Category, Note } from '../../types';
 import { getNotes, saveNote } from '../../utils/storage';
 
+const { width } = Dimensions.get('window');
+
 export default function NoteEditor() {
-  const { id } = useLocalSearchParams();
-  const isNew = id === 'new';
+  const params = useLocalSearchParams();
+  const noteId = params.id as string;
+  const isNew = noteId === 'new';
   const router = useRouter();
   const { user } = useAuth();
 
@@ -28,15 +32,15 @@ export default function NoteEditor() {
   const [category, setCategory] = useState<Category>('personal');
 
   useEffect(() => {
-    if (!isNew && id) {
+    if (!isNew && noteId) {
       loadNote();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, isNew]);
+  }, [noteId, isNew]);
 
   const loadNote = async () => {
     const notes = await getNotes();
-    const note = notes.find(n => n.id === id);
+    const note = notes.find(n => n.id === noteId);
     if (note) {
       setTitle(note.title);
       setContent(note.content);
@@ -62,7 +66,7 @@ export default function NoteEditor() {
     const existingNote = isNew ? null : await loadExistingNote();
     
     const note: Note = {
-      id: isNew ? Date.now().toString() : (id as string),
+      id: isNew ? Date.now().toString() : noteId,
       userId: user.id,
       title: title.trim(),
       content: content.trim(),
@@ -84,7 +88,7 @@ export default function NoteEditor() {
 
   const loadExistingNote = async (): Promise<Note | undefined> => {
     const notes = await getNotes();
-    return notes.find(n => n.id === id);
+    return notes.find(n => n.id === noteId);
   };
 
   return (
@@ -215,9 +219,9 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: Colors.primary,
-    paddingTop: 60,
+    paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingBottom: 20,
-    paddingHorizontal: 20,
+    paddingHorizontal: width * 0.05,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -229,7 +233,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: width < 375 ? 18 : 20,
     fontWeight: 'bold',
     color: Colors.white,
   },
@@ -237,7 +241,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   form: {
-    padding: 20,
+    padding: width * 0.05,
   },
   inputContainer: {
     marginBottom: 24,
@@ -258,18 +262,19 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   categoryContainer: {
-    flexDirection: 'row',
+    flexDirection: width < 375 ? 'column' : 'row',
     justifyContent: 'space-between',
   },
   categoryButton: {
-    flex: 1,
+    flex: width < 375 ? undefined : 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
-    marginHorizontal: 4,
+    marginHorizontal: width < 375 ? 0 : 4,
+    marginVertical: width < 375 ? 4 : 0,
     borderWidth: 1,
     borderColor: Colors.border,
   },
