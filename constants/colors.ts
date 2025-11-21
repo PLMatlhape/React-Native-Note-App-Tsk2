@@ -19,7 +19,7 @@ export const Colors = {
   background: '#F6FAFD',
   
   // Category colors (using only your 5 colors)
-  work: '#B3CFE5',
-  study: '#4A7FA7',
-  personal: '#1A3D63',
+  work: '#4A7FA7',
+  study: '#1A3D63',
+  personal: '#4A7FA7',
 };
